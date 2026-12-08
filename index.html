@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بۆ هاوسەرە ئازیزەکەم - رەیان</title>
+    <!-- فۆنتی جوانی کوردی لە گووگڵ -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Vazirmatn', 'Noto Naskh Arabic', sans-serif;
+        }
+
+        /* ڤیدیۆی یەکەم کە پڕ بە شاشە دەبێت */
+        #intro-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: 100;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        /* دوگمەی دەستپێکردن بۆ ئەوەی براوسەر ڕێگە بە دەنگ بدات */
+        #start-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            cursor: pointer;
+            transition: opacity 0.8s ease;
+        }
+
+        #start-btn {
+            padding: 18px 45px;
+            font-size: 1.5rem;
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 75, 43, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        #start-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 15px 40px rgba(255, 75, 43, 0.8);
+        }
+
+        /* بەشی دووەم: باکگراوند و ناوەڕۆک */
+        #main-scene {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+        }
+
+        /* ڤیدیۆی باکگراوندی بێدەنگ */
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+            filter: brightness(0.75);
+        }
+
+        /* ڕێکخستنی وێنە و بۆکسی نامەکە بۆ شاشەی لاپتۆپ */
+        .content-wrapper {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            max-width: 1150px;
+            width: 90%;
+            z-index: 10;
+            padding: 20px;
+        }
+
+        /* چوارچێوە شوشەییەکەی وێنەکە */
+        .glass-photo-frame {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 24px;
+            padding: 15px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            flex-shrink: 0;
+            animation: floatAnimation 6s ease-in-out infinite;
+        }
+
+        .glass-photo-frame img {
+            width: 320px;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 16px;
+            display: block;
+        }
+
+        /* بۆکسە شوشەییەکەی نووسینەکە (مامناوەند) */
+        .glass-message-box {
+            background: rgba(15, 15, 25, 0.45);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 24px;
+            padding: 35px 40px;
+            max-width: 580px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            color: #ffffff;
+        }
+
+        .message-text {
+            font-size: 1.25rem;
+            line-height: 2.1;
+            text-align: justify;
+            font-weight: 500;
+            color: #f8f9fa;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+        }
+
+        .signature {
+            margin-top: 20px;
+            text-align: left;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #ffd166;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+        }
+
+        /* شاردنەوەی ڤیدیۆی یوتیوب تەنها بۆ ئەوەی دەنگەکەی کار بکات */
+        #youtube-audio {
+            position: fixed;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: -10;
+        }
+
+        @keyframes floatAnimation {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* گونجاندن بۆ شاشەی بچووکتر ئەگەر پێویست بوو */
+        @media (max-width: 850px) {
+            .content-wrapper {
+                flex-direction: column;
+                gap: 20px;
+                overflow-y: auto;
+                max-height: 95vh;
+            }
+            .glass-photo-frame img {
+                width: 220px;
+                height: 260px;
+            }
+            .message-text {
+                font-size: 1.05rem;
+                line-height: 1.8;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شاشەی دەستپێک بۆ چالاککردنی دەنگ لە براوسەر -->
+    <div id="start-overlay" onclick="startExperience()">
+        <button id="start-btn">❤️ کلیک بکە بۆ بینین ❤️</button>
+    </div>
+
+    <!-- ڤیدیۆی یەکەم (پڕ بە شاشە) -->
+    <video id="intro-video" playsinline>
+        <source src="https://raw.githubusercontent.com/farzadkhdr/new-year-rayan/main/From%20Klickpin.com-%20Style%20this%20easy%20core%20workout%20roundup%20everyone%20will%20ask%20you%20about%20designed%20to%20feel%20inspiring%20useful%20and%20easy%20to%20save%20and%20make%20yo.mp4" type="video/mp4">
+    </video>
+
+    <!-- بەشی دووەم: باکگراوند، وێنە و نامەکە -->
+    <div id="main-scene">
+        <!-- ڤیدیۆی باکگراوندی بێدەنگ -->
+        <video id="bg-video" loop muted playsinline>
+            <source src="https://raw.githubusercontent.com/farzadkhdr/new-year-rayan/main/From%20Klickpin.com-%20Style%20this%20easy%20core%20workout%20roundup%20everyone%20will%20ask%20you%20about%20designed%20to%20feel%20inspiring%20useful%20and%20easy%20to%20save%20and%20make%20yo%202.mp4" type="video/mp4">
+        </video>
+
+        <div class="content-wrapper">
+            <!-- چوارچێوەی شوشەیی بۆ وێنەکە -->
+            <div class="glass-photo-frame">
+                <img src="https://raw.githubusercontent.com/farzadkhdr/new-year-rayan/main/IMG_2265.jpeg" alt="وێنەی رەیان">
+            </div>
+
+            <!-- بۆکسی شوشەیی بۆ نووسینەکە -->
+            <div class="glass-message-box">
+                <p class="message-text">
+                    رەیان جیان من بە بۆنەی ساڵی تازە پیرۆز بایی وەک جەژنی خۆمی بزانم بەڵکوو ئەمە دلخۆشی منە کە ساڵێکی نوێ هاتووە دەمەوێت ئەم ساڵە بۆ من و هاوسەرەکەم ساڵێکی خۆش و بێ زەحمەت و ناخۆشی بێت خودا بۆمنت تەمەن درێژ بکات و خودا منیش بۆتۆ بکات بە کەسێک کە تەمنا بکەی بلێیت خۆزگە زوتر دەمناسی بیگومان واش دەبم من نازانم قسەی پر رازاوە شۆخ شەنگت بۆ بەکار بهێنم بەڵکو بە کردار بۆت دەسلمێنم
+                </p>
+                <div class="signature">هاوسەرت فەرزاد</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- شوێنی موزیکی یوتیوب (شاراوە) -->
+    <div id="youtube-audio"></div>
+
+    <!-- YouTube IFrame API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        let ytPlayer;
+        let isYtReady = false;
+
+        // ئامادەکردنی پلەیەری یوتیوب
+        function onYouTubeIframeAPIReady() {
+            ytPlayer = new YT.Player('youtube-audio', {
+                height: '1',
+                width: '1',
+                videoId: 'fGmythNcj2E',
+                playerVars: {
+                    'autoplay': 0,
+                    'controls': 0,
+                    'loop': 1,
+                    'playlist': 'fGmythNcj2E'
+                },
+                events: {
+                    'onReady': function() {
+                        isYtReady = true;
+                    }
+                }
+            });
+        }
+
+        const startOverlay = document.getElementById('start-overlay');
+        const introVideo = document.getElementById('intro-video');
+        const mainScene = document.getElementById('main-scene');
+        const bgVideo = document.getElementById('bg-video');
+
+        // دەستپێکردن دوای کلیک
+        function startExperience() {
+            startOverlay.style.opacity = '0';
+            setTimeout(() => {
+                startOverlay.style.display = 'none';
+            }, 800);
+
+            // پەخشکردنی ڤیدیۆی یەکەم
+            introVideo.play();
+        }
+
+        // کاتێک ڤیدیۆی یەکەم تەواو دەبێت
+        introVideo.addEventListener('ended', function() {
+            // شاردنەوەی ڤیدیۆی یەکەم بە نەرمی
+            introVideo.style.opacity = '0';
+            setTimeout(() => {
+                introVideo.style.display = 'none';
+            }, 1500);
+
+            // کارپێکردنی ڤیدیۆی باکگراوندی بێدەنگ
+            bgVideo.play();
+
+            // پیشاندانی وێنە و نامەکە
+            mainScene.style.opacity = '1';
+
+            // کارپێکردنی موزیکی یوتیوب
+            if (isYtReady && ytPlayer && ytPlayer.playVideo) {
+                ytPlayer.setVolume(100);
+                ytPlayer.playVideo();
+            }
+        });
+    </script>
+
+</body>
+</html>
