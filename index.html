@@ -167,19 +167,6 @@
             text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
         }
 
-        /* پلەیەری یوتیوب بەبێ پیشاندانی ڤیدیۆ */
-        #yt-wrapper {
-            position: fixed;
-            bottom: 0;
-            right: 0;
-            width: 16px;
-            height: 16px;
-            opacity: 0.01;
-            overflow: hidden;
-            pointer-events: none;
-            z-index: 5;
-        }
-
         @keyframes floatAnimation {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-10px); }
@@ -236,73 +223,27 @@
         </div>
     </div>
 
-    <!-- پلەیەری یوتیوب -->
-    <div id="yt-wrapper">
-        <div id="youtube-audio"></div>
-    </div>
+    <!-- فایلی دەنگی لە ناو ڕیپۆزیتۆری farzadkhdr/new-year-rayan -->
+    <audio id="bg-music" src="https://raw.githubusercontent.com/farzadkhdr/new-year-rayan/main/music.mp3" preload="auto" loop></audio>
 
-    <script src="https://www.youtube.com/iframe_api"></script>
     <script>
-        let ytPlayer;
-        let isYtReady = false;
-        let shouldPlayMusic = false;
-        let hasEnteredMainScene = false;
-
-        function onYouTubeIframeAPIReady() {
-            const playerVars = {
-                'autoplay': 0,
-                'controls': 0,
-                'disablekb': 1,
-                'fs': 0,
-                'loop': 1,
-                'playlist': 'fGmythNcj2E',
-                'playsinline': 1,
-                'rel': 0
-            };
-
-            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-                playerVars.origin = window.location.origin;
-            }
-
-            ytPlayer = new YT.Player('youtube-audio', {
-                height: '16',
-                width: '16',
-                videoId: 'fGmythNcj2E',
-                playerVars: playerVars,
-                events: {
-                    'onReady': function() {
-                        isYtReady = true;
-                        if (shouldPlayMusic) {
-                            triggerYtPlay();
-                        }
-                    },
-                    'onError': function(e) {
-                        console.warn('YouTube Player Error:', e.data);
-                    }
-                }
-            });
-        }
-
-        function triggerYtPlay() {
-            if (!isYtReady || !ytPlayer) return;
-            try {
-                ytPlayer.unMute();
-                ytPlayer.setVolume(100);
-                ytPlayer.playVideo();
-            } catch (err) {
-                console.warn(err);
-            }
-        }
-
         const startOverlay = document.getElementById('start-overlay');
         const introVideo = document.getElementById('intro-video');
         const mainScene = document.getElementById('main-scene');
         const bgVideo = document.getElementById('bg-video');
+        const bgMusic = document.getElementById('bg-music');
+
+        let hasEnteredMainScene = false;
+
+        function playSceneMusic() {
+            bgMusic.muted = false;
+            bgMusic.volume = 1.0;
+            bgMusic.play().catch(err => console.warn('Audio play error:', err));
+        }
 
         function enterMainScene() {
             if (hasEnteredMainScene) return;
             hasEnteredMainScene = true;
-            shouldPlayMusic = true;
 
             introVideo.style.opacity = '0';
             setTimeout(() => {
@@ -311,8 +252,7 @@
 
             mainScene.classList.add('active');
             bgVideo.play().catch(err => console.log(err));
-
-            triggerYtPlay();
+            playSceneMusic();
         }
 
         function startExperience() {
@@ -321,27 +261,17 @@
                 startOverlay.style.display = 'none';
             }, 800);
 
-            // ئامادەکردنی دەنگ لە کاتی کلیککردنی بەکارهێنەر
-            if (isYtReady && ytPlayer) {
-                try {
-                    ytPlayer.mute();
-                    ytPlayer.playVideo();
-                    setTimeout(() => {
-                        if (!shouldPlayMusic) {
-                            ytPlayer.pauseVideo();
-                            ytPlayer.seekTo(0, true);
-                        }
-                    }, 350);
-                } catch (err) {
-                    console.warn(err);
+            // وەرگرتنی مۆڵەتی لێدانی دەنگ لە وێبگەڕ لە کاتی کلیککردن
+            bgMusic.load();
+            bgMusic.play().then(() => {
+                if (!hasEnteredMainScene) {
+                    bgMusic.pause();
+                    bgMusic.currentTime = 0;
                 }
-            }
+            }).catch(() => {});
 
             bgVideo.load();
-            introVideo.play().catch(err => {
-                console.log(err);
-                enterMainScene();
-            });
+            introVideo.play().catch(() => enterMainScene());
         }
 
         introVideo.addEventListener('ended', enterMainScene);
