@@ -167,14 +167,17 @@
             text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
         }
 
-        /* یوتیوب لە دەرەوەی شاشە */
+        /* پلەیەری یوتیوب بەبێ پیشاندانی ڤیدیۆ */
         #yt-wrapper {
             position: fixed;
-            top: -1000px;
-            left: -1000px;
-            width: 300px;
-            height: 200px;
-            z-index: -100;
+            bottom: 0;
+            right: 0;
+            width: 16px;
+            height: 16px;
+            opacity: 0.01;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 5;
         }
 
         @keyframes floatAnimation {
@@ -233,7 +236,7 @@
         </div>
     </div>
 
-    <!-- پلەیەری یوتیوب لە دەرەوەی شاشە -->
+    <!-- پلەیەری یوتیوب -->
     <div id="yt-wrapper">
         <div id="youtube-audio"></div>
     </div>
@@ -242,25 +245,53 @@
     <script>
         let ytPlayer;
         let isYtReady = false;
+        let shouldPlayMusic = false;
+        let hasEnteredMainScene = false;
 
         function onYouTubeIframeAPIReady() {
+            const playerVars = {
+                'autoplay': 0,
+                'controls': 0,
+                'disablekb': 1,
+                'fs': 0,
+                'loop': 1,
+                'playlist': 'fGmythNcj2E',
+                'playsinline': 1,
+                'rel': 0
+            };
+
+            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+                playerVars.origin = window.location.origin;
+            }
+
             ytPlayer = new YT.Player('youtube-audio', {
-                height: '200',
-                width: '300',
+                height: '16',
+                width: '16',
                 videoId: 'fGmythNcj2E',
-                playerVars: {
-                    'autoplay': 0,
-                    'controls': 0,
-                    'loop': 1,
-                    'playlist': 'fGmythNcj2E',
-                    'origin': window.location.origin
-                },
+                playerVars: playerVars,
                 events: {
                     'onReady': function() {
                         isYtReady = true;
+                        if (shouldPlayMusic) {
+                            triggerYtPlay();
+                        }
+                    },
+                    'onError': function(e) {
+                        console.warn('YouTube Player Error:', e.data);
                     }
                 }
             });
+        }
+
+        function triggerYtPlay() {
+            if (!isYtReady || !ytPlayer) return;
+            try {
+                ytPlayer.unMute();
+                ytPlayer.setVolume(100);
+                ytPlayer.playVideo();
+            } catch (err) {
+                console.warn(err);
+            }
         }
 
         const startOverlay = document.getElementById('start-overlay');
@@ -268,28 +299,11 @@
         const mainScene = document.getElementById('main-scene');
         const bgVideo = document.getElementById('bg-video');
 
-        function startExperience() {
-            startOverlay.style.opacity = '0';
-            setTimeout(() => {
-                startOverlay.style.display = 'none';
-            }, 800);
+        function enterMainScene() {
+            if (hasEnteredMainScene) return;
+            hasEnteredMainScene = true;
+            shouldPlayMusic = true;
 
-            if (isYtReady && ytPlayer) {
-                ytPlayer.mute();
-                ytPlayer.playVideo();
-                setTimeout(() => {
-                    ytPlayer.pauseVideo();
-                    ytPlayer.seekTo(0);
-                    ytPlayer.unMute();
-                    ytPlayer.setVolume(100);
-                }, 400);
-            }
-
-            bgVideo.load();
-            introVideo.play().catch(err => console.log(err));
-        }
-
-        introVideo.addEventListener('ended', function() {
             introVideo.style.opacity = '0';
             setTimeout(() => {
                 introVideo.style.display = 'none';
@@ -298,12 +312,40 @@
             mainScene.classList.add('active');
             bgVideo.play().catch(err => console.log(err));
 
+            triggerYtPlay();
+        }
+
+        function startExperience() {
+            startOverlay.style.opacity = '0';
+            setTimeout(() => {
+                startOverlay.style.display = 'none';
+            }, 800);
+
+            // ئامادەکردنی دەنگ لە کاتی کلیککردنی بەکارهێنەر
             if (isYtReady && ytPlayer) {
-                ytPlayer.unMute();
-                ytPlayer.setVolume(100);
-                ytPlayer.playVideo();
+                try {
+                    ytPlayer.mute();
+                    ytPlayer.playVideo();
+                    setTimeout(() => {
+                        if (!shouldPlayMusic) {
+                            ytPlayer.pauseVideo();
+                            ytPlayer.seekTo(0, true);
+                        }
+                    }, 350);
+                } catch (err) {
+                    console.warn(err);
+                }
             }
-        });
+
+            bgVideo.load();
+            introVideo.play().catch(err => {
+                console.log(err);
+                enterMainScene();
+            });
+        }
+
+        introVideo.addEventListener('ended', enterMainScene);
+        introVideo.addEventListener('error', enterMainScene);
     </script>
 
 </body>
