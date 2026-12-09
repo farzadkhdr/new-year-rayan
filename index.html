@@ -223,37 +223,18 @@
         </div>
     </div>
 
-    <!-- فایلی دەنگی لە ناو ڕیپۆزیتۆری farzadkhdr/new-year-rayan -->
-    <audio id="bg-music" src="https://raw.githubusercontent.com/farzadkhdr/new-year-rayan/main/music.mp3" preload="auto" loop></audio>
+    <!-- سەرچاوەی دەنگی بەشی دووەم (لە جیاتی یوتیوب) -->
+    <audio id="bg-audio" preload="auto" loop playsinline>
+        <source src="https://raw.githubusercontent.com/farzadkhdr/new-year-rayan/main/ScreenRecording_12-09-2026%2020-42-18_1.mov" type="video/quicktime">
+        <source src="https://raw.githubusercontent.com/farzadkhdr/new-year-rayan/main/ScreenRecording_12-09-2026%2020-42-18_1.mov" type="audio/mp4">
+    </audio>
 
     <script>
         const startOverlay = document.getElementById('start-overlay');
         const introVideo = document.getElementById('intro-video');
         const mainScene = document.getElementById('main-scene');
         const bgVideo = document.getElementById('bg-video');
-        const bgMusic = document.getElementById('bg-music');
-
-        let hasEnteredMainScene = false;
-
-        function playSceneMusic() {
-            bgMusic.muted = false;
-            bgMusic.volume = 1.0;
-            bgMusic.play().catch(err => console.warn('Audio play error:', err));
-        }
-
-        function enterMainScene() {
-            if (hasEnteredMainScene) return;
-            hasEnteredMainScene = true;
-
-            introVideo.style.opacity = '0';
-            setTimeout(() => {
-                introVideo.style.display = 'none';
-            }, 1200);
-
-            mainScene.classList.add('active');
-            bgVideo.play().catch(err => console.log(err));
-            playSceneMusic();
-        }
+        const bgAudio = document.getElementById('bg-audio');
 
         function startExperience() {
             startOverlay.style.opacity = '0';
@@ -261,21 +242,27 @@
                 startOverlay.style.display = 'none';
             }, 800);
 
-            // وەرگرتنی مۆڵەتی لێدانی دەنگ لە وێبگەڕ لە کاتی کلیککردن
-            bgMusic.load();
-            bgMusic.play().then(() => {
-                if (!hasEnteredMainScene) {
-                    bgMusic.pause();
-                    bgMusic.currentTime = 0;
-                }
-            }).catch(() => {});
+            // بارکردن و ئامادەکردنی دەنگەکە لەگەڵ کلیککردن
+            bgAudio.volume = 1.0;
+            bgAudio.load();
 
             bgVideo.load();
-            introVideo.play().catch(() => enterMainScene());
+            introVideo.play().catch(err => console.log(err));
         }
 
-        introVideo.addEventListener('ended', enterMainScene);
-        introVideo.addEventListener('error', enterMainScene);
+        introVideo.addEventListener('ended', function() {
+            introVideo.style.opacity = '0';
+            setTimeout(() => {
+                introVideo.style.display = 'none';
+            }, 1200);
+
+            mainScene.classList.add('active');
+            bgVideo.play().catch(err => console.log(err));
+
+            // لێدانی تەنها دەنگەکە لە بەشی دووەم
+            bgAudio.currentTime = 0;
+            bgAudio.play().catch(err => console.log(err));
+        });
     </script>
 
 </body>
